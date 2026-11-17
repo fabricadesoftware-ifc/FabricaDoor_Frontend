@@ -13,6 +13,11 @@ const activeTagsCount = computed(() => {
     return tagsStore.state.tags.filter(tag => tag.valid).length;
 });
 
+const verifiedUsersCount = computed(() => {
+    const users = usersStore.state.users?.data?.users || [];
+    return users.filter(user => user.isVerified).length;
+});
+
 const cards = computed(() => [
     {
         title: 'Tags Cadastradas',
@@ -23,9 +28,9 @@ const cards = computed(() => [
         loading: tagsStore.isLoading,
     },
     {
-        title: 'Usuários Ativos',
+        title: 'Usuários Cadastrados',
         value: usersStore.countUsers ?? 0,
-        subtitle: 'Cadastrados no sistema',
+        subtitle: `${verifiedUsersCount.value} verificados`,
         icon: Account,
         color: 'success',
         loading: usersStore.isLoading,
@@ -33,7 +38,7 @@ const cards = computed(() => [
     {
         title: 'Acessos Hoje',
         value: todayAccessCount.value,
-        subtitle: `${logsStore.state.logs.length} registros total`,
+        subtitle: `${logsStore.totalLogs.toLocaleString('pt-BR')} registros no total`,
         icon: DoorOpen,
         color: 'info',
         loading: logsStore.state.loading,

@@ -48,7 +48,7 @@ const handleToggleMode = async (newMode) => {
     isCAMode.value = newMode;
     try {
         await doorStore.setMode(newMode);
-        toast.success(`Modo alterado para ${newMode ? 'CA (Controlado)' : 'OP (Aberto)'}`);
+        toast.success(`Modo alterado para ${newMode ? 'CA (Cadastro)' : 'OP (Operação)'}`);
     } catch {
         isCAMode.value = previousMode;
         toast.error('Erro ao alternar o modo');
@@ -88,7 +88,7 @@ const handleToggleMode = async (newMode) => {
                     <div>
                         <p class="text-subtitle-1 font-weight-medium">Modo de Operação</p>
                         <p class="text-caption text-medium-emphasis">
-                            {{ isCAMode ? 'CA - Acesso Controlado (RFID)' : 'OP - Porta Aberta (livre)' }}
+                            {{ isCAMode ? 'CA - Cadastro: tags lidas são cadastradas' : 'OP - Operação: tags autorizadas abrem' }}
                         </p>
                     </div>
                     <v-btn-group divided variant="outlined" density="comfortable" rounded="lg">

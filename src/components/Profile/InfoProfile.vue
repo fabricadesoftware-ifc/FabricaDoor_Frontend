@@ -1,14 +1,31 @@
 <script setup>
-import { useAuthStore, useDoorStore, useLogsStore } from '@/stores';
-import { OpenDoor } from '..';
-import { debounce } from 'lodash';
-import { computed, onMounted } from 'vue';
+import { useAuthStore, useLogsStore } from '@/stores';
+import { computed, onMounted, ref } from 'vue';
 
 const authStore = useAuthStore();
-const doorStore = useDoorStore();
 const logsStore = useLogsStore();
 
-const usedTimes = computed(() => logsStore.state.userAccessSummary.totalAccess);
+const user = computed(() => authStore.authUser.user);
+const summary = computed(() => logsStore.state.userAccessSummary);
+const usedTimes = computed(() => summary.value.totalAccess);
+
+// Foto do proprio usuario; se nao houver ou nao carregar, mostra a inicial.
+const pictureFailed = ref(false);
+const showPicture = computed(() => !!user.value.picture && !pictureFailed.value);
+const initial = computed(() => user.value.name?.charAt(0)?.toUpperCase() || '?');
+
+const lastAccessText = computed(() => {
+    const date = summary.value.lastAccess?.date;
+    if (!date) return null;
+
+    return new Date(String(date).replace(' ', 'T')).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+});
 
 const usageLevel = computed(() => {
     if (usedTimes.value <= 50) return { text: 'Iniciante', color: 'info' };
@@ -20,10 +37,6 @@ const usageLevel = computed(() => {
     return { text: 'Master', color: 'error' };
 });
 
-const handleOpenDoor = debounce(() => {
-    doorStore.openDoor(authStore.$state.authUser.token);
-}, 200);
-
 onMounted(() => {
     logsStore.getUserAccessSummary(authStore.$state.authUser.user.id);
 });
@@ -31,8 +44,10 @@ onMounted(() => {
 
 <template>
     <div class="d-flex flex-column flex-sm-row align-center gap-4">
-        <v-avatar size="120" class="border">
-            <v-img src="https://door-api.fexcompany.me/avatar/mcquen.jpg" alt="User Picture" />
+        <v-avatar size="120" class="border" color="primary" variant="tonal">
+            <v-img v-if="showPicture" :src="user.picture" :alt="`Foto de ${user.name}`" cover
+                @error="pictureFailed = true" />
+            <span v-else class="text-h3 font-weight-bold">{{ initial }}</span>
         </v-avatar>
 
         <div class="flex-grow-1 text-center text-sm-start">
@@ -58,6 +73,22 @@ onMounted(() => {
                         {{ usedTimes }} acessos
                     </v-chip>
                 </div>
+
+                <div class="d-flex gap-2 justify-center justify-sm-start flex-wrap">
+                    <v-chip size="small" variant="tonal" prepend-icon="mdi-fingerprint">
+                        {{ summary.biometricAccess }} biometria
+                    </v-chip>
+                    <v-chip size="small" variant="tonal" prepend-icon="mdi-tag-outline">
+                        {{ summary.rfidAccess }} tag
+                    </v-chip>
+                    <v-chip size="small" variant="tonal" prepend-icon="mdi-cellphone">
+                        {{ summary.frontendAccess }} pelo site
+                    </v-chip>
+                </div>
+
+                <p v-if="lastAccessText" class="text-caption text-medium-emphasis">
+                    Último acesso: {{ lastAccessText }}
+                </p>
             </div>
         </div>
     </div>

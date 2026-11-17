@@ -1,9 +1,6 @@
 <script setup>
-import { InfoProfile, MyTags } from '..'
+import { InfoProfile, MyLogs, MyTags } from '..'
 import DoorAccessCard from './DoorAccessCard.vue'
-import { useTagsStore } from '@/stores'
-
-const tagsStore = useTagsStore()
 </script>
 
 <template>
@@ -17,6 +14,8 @@ const tagsStore = useTagsStore()
             <InfoProfile />
             <v-divider class="my-4"></v-divider>
             <MyTags />
+            <v-divider class="my-4"></v-divider>
+            <MyLogs />
           </v-card-text>
         </v-card>
       </v-col>

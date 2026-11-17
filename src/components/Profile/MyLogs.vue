@@ -1,143 +1,71 @@
 <script setup>
-import { onMounted } from 'vue';
-import { useTagsStore, useAuthStore } from '@/stores';
-import { NoteTextOutline } from '../icons';
-const tagsStore = useTagsStore();
-const authStore = useAuthStore();
+import { computed, onMounted } from 'vue'
+import { useAuthStore, useLogsStore } from '@/stores'
+import { NoteTextOutline } from '../icons'
+import { logTypeStyle } from '@/utils/logType'
 
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('pt-BR', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-    });
+const authStore = useAuthStore()
+const logsStore = useLogsStore()
+
+const logs = computed(() => logsStore.state.userLogs)
+
+// O backend devolve "2026-01-31 10:00:00-03:00"; o "T" garante a leitura
+// em todos os navegadores.
+function formatDateTime(dateTimeString) {
+  const date = new Date(String(dateTimeString).replace(' ', 'T'))
+  return date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
 }
 
-function formatTime(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-}
-
-onMounted(async () => {
-    await tagsStore.getMyTags(authStore.authUser.user.id);
-});
+onMounted(() => {
+  logsStore.getUserLogs(authStore.authUser.user.id)
+})
 </script>
 
 <template>
-    <h2>Minhas Logs:
-        <component :is="NoteTextOutline" :size="30" />
-    </h2>
-    <article class="myTags">
-        <div class="headerList">
-            <p>ID:</p>
-            <p>Tag:</p>
-            <p>Data de Registro:</p>
-            <p>Ultima Vez Usada:</p>
-            <p>Vezes Usadas:</p>
-            <p>Status:</p>
-        </div>
-        <div class="list">
-            <div v-for="tag in tagsStore.state.myTags" :key="tag.id" class="itemList">
-                <p>{{ tag.id }}</p>
-                <p>{{ tag.rfid }}</p>
-                <p class="date">
-                    <span> {{ formatDate(tag.created_at) }}
-                    </span>
-                    <span> {{ formatTime(tag.created_at) }}
-                    </span>
-                </p>
-                <p class="date">
-                    <span> {{ formatDate(tag.last_time_used) }}
-                    </span>
-                    <span>
-                        {{ formatTime(tag.last_time_used) }}
-                    </span>
-                </p>
-                <p>{{ tag.used_times }}</p>
-                <p>{{ tag.valid }}</p>
-            </div>
-        </div>
-    </article>
+  <div>
+    <div class="d-flex align-center mb-4">
+      <h2 class="text-h6">Meus Registros</h2>
+      <NoteTextOutline :size="24" class="ml-2" />
+      <v-spacer />
+      <span class="text-caption text-medium-emphasis">Últimos {{ logs.length }}</span>
+    </div>
+
+    <v-skeleton-loader v-if="logsStore.state.userLogsLoading" type="table-row@4" />
+
+    <v-alert
+      v-else-if="!logs.length"
+      type="info"
+      text="Você ainda não possui registros de acesso."
+      variant="tonal"
+    />
+
+    <v-table v-else fixed-header height="320px" density="comfortable">
+      <thead>
+        <tr>
+          <th class="text-left" style="width: 40px"></th>
+          <th class="text-left">Data</th>
+          <th class="text-left">Registro</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="log in logs" :key="log.id">
+          <td>
+            <v-icon
+              :icon="logTypeStyle(log.type).icon"
+              :color="logTypeStyle(log.type).color"
+              size="18"
+            />
+          </td>
+          <td class="text-no-wrap">{{ formatDateTime(log.date) }}</td>
+          <td>{{ log.message }}</td>
+        </tr>
+      </tbody>
+    </v-table>
+  </div>
 </template>
-
-<style scoped>
-.myTags {
-    width: 90%;
-    margin: 0 auto;
-    height: 3vh;
-    display: flex;
-    flex-direction: column;
-    height: 30vh;
-}
-
-h2 {
-    font-size: 1.5rem;
-    padding: 1rem;
-    display: flex;
-    gap: .5rem;
-    width: 90%;
-    margin: auto;
-}
-
-.headerList {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    border-bottom: 1px solid #ccc;
-    padding: 1rem;
-    font-size: 80%;
-}
-
-.list {
-    display: grid;
-}
-
-.itemList {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    padding: 1rem;
-    border-bottom: 1px solid #ccc;
-    font-size: 80%;
-}
-
-.date {
-    display: flex;
-    flex-direction: column;
-}
-
-.date span {
-    display: block;
-}
-
-.date span:first-child {
-    font-weight: 600;
-}
-
-span {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-@media screen and (max-width: 1024px) {
-    .myTags {
-        flex-direction: row;
-    }
-
-    .headerList {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(6, 1fr);
-        border: 0;
-    }
-
-    .itemList {
-        grid-template-columns: 1fr;
-        grid-template-rows: repeat(6, 1fr);
-        border: 0;
-    }
-}
-</style>

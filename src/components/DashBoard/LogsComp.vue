@@ -1,5 +1,6 @@
 <script setup>
 import { useLogsStore } from '@/stores'
+import { logTypeStyle } from '@/utils/logType'
 
 const logsStore = useLogsStore()
 
@@ -14,20 +15,7 @@ function formatDateTime(dateTimeString) {
   })
 }
 
-function getLogIcon(type) {
-  switch (type) {
-    case 'INFO':
-      return { icon: 'mdi-information-outline', color: 'info' }
-    case 'WARNING':
-      return { icon: 'mdi-alert-outline', color: 'warning' }
-    case 'ERROR':
-      return { icon: 'mdi-alert-circle-outline', color: 'error' }
-    case 'SUCCESS':
-      return { icon: 'mdi-check-circle-outline', color: 'success' }
-    default:
-      return { icon: 'mdi-circle-outline', color: 'grey' }
-  }
-}
+const getLogIcon = logTypeStyle
 
 function onIntersect(isIntersecting) {
   if (isIntersecting && logsStore.hasMore && !logsStore.state.loadingMore) {

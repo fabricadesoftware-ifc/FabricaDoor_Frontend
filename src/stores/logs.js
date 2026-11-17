@@ -14,6 +14,8 @@ export const useLogsStore = defineStore('log', () => {
       frontendAccess: 0,
       lastAccess: null
     },
+    userLogs: [],
+    userLogsLoading: false,
     loading: false,
     loadingMore: false,
     error: null,
@@ -112,10 +114,23 @@ export const useLogsStore = defineStore('log', () => {
     }
   }
 
+  const getUserLogs = async (userId) => {
+    state.userLogsLoading = true
+    try {
+      const response = await LogsService.getUserLogs(userId)
+      state.userLogs = response.data || []
+    } catch {
+      state.userLogs = []
+    } finally {
+      state.userLogsLoading = false
+    }
+  }
+
   return {
     state,
     hasMore,
     totalLogs,
+    getUserLogs,
     getLogs,
     loadMore,
     resetLogs,

@@ -89,17 +89,17 @@
                     <v-expansion-panel>
                         <v-expansion-panel-title>Qual a diferença entre os modos CA e OP?</v-expansion-panel-title>
                         <v-expansion-panel-text>
-                            <p><strong>CA (Controle de Acesso):</strong></p>
+                            <p><strong>OP (Operação):</strong></p>
                             <ul class="mb-4">
-                                <li>Modo padrão de operação</li>
-                                <li>Requer autenticação via tag RFID</li>
+                                <li>Modo padrão do dia a dia</li>
+                                <li>Tags e digitais autorizadas abrem a porta</li>
                                 <li>Registra todos os acessos no sistema</li>
                             </ul>
-                            <p><strong>OP (Operação):</strong></p>
+                            <p><strong>CA (Cadastro):</strong></p>
                             <ul>
-                                <li>Modo de livre acesso</li>
-                                <li>Não requer autenticação</li>
-                                <li>Útil para manutenção ou situações especiais</li>
+                                <li>Usado para cadastrar tags novas</li>
+                                <li>Cada tag aproximada é enviada ao sistema para cadastro</li>
+                                <li>Neste modo as tags não abrem a porta</li>
                             </ul>
                         </v-expansion-panel-text>
                     </v-expansion-panel>
