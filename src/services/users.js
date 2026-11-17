@@ -1,5 +1,4 @@
 import api from '@/plugin/axios'
-import { useAuthStore } from '@/stores'
 
 class UsersService {
   async getUsers() {
@@ -7,9 +6,6 @@ class UsersService {
       const response = await api.get('user/users')
       return response.data
     } catch (error) {
-      if (error.response?.status === 403) {
-        useAuthStore().logout()
-      }
       return error
     }
   }
@@ -19,9 +15,6 @@ class UsersService {
       const response = await api.post('user/users', data)
       return response.data
     } catch (error) {
-      if (error.response?.status === 403) {
-        useAuthStore().logout()
-      }
       return error
     }
   }
@@ -31,9 +24,6 @@ class UsersService {
       const response = await api.put(`user/users/${data.id}`, data)
       return response.data
     } catch (error) {
-      if (error.response?.status === 403) {
-        useAuthStore().logout()
-      }
       return error
     }
   }
@@ -43,9 +33,6 @@ class UsersService {
       const response = await api.delete(`user/users/${id}`)
       return response.data
     } catch (error) {
-      if (error.response?.status === 403) {
-        useAuthStore().logout()
-      }
       return error
     }
   }

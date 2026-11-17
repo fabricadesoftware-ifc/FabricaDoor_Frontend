@@ -88,7 +88,14 @@ api.interceptors.response.use(
         return api(originalRequest)
       } catch (refreshError) {
         processQueue(refreshError, null)
-        authStore.logout()
+
+        // So encerra a sessao se o servidor recusou o refresh token.
+        // Rede fora do ar ou erro 5xx nao significa sessao invalida.
+        const refreshStatus = refreshError.response?.status
+        if (refreshStatus === 400 || refreshStatus === 401) {
+          authStore.logout()
+        }
+
         return Promise.reject(refreshError)
       } finally {
         isRefreshing = false

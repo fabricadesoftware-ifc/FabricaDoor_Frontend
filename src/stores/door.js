@@ -60,6 +60,12 @@ export const useDoorStore = defineStore('door', () => {
       state.fingerprintStatus = response.data
       return response.data
     } catch (error) {
+      // ESP32 offline (503) nao e erro de tela: a lista de digitais ainda
+      // vem do banco, entao so marcamos o sensor como indisponivel.
+      if (error.response?.status === 503) {
+        state.fingerprintStatus = { sensor_ok: false, esp_online: false }
+        return state.fingerprintStatus
+      }
       state.error = error
       throw error
     } finally {
