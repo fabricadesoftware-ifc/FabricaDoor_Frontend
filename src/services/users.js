@@ -28,6 +28,17 @@ class UsersService {
     }
   }
 
+  // Estes dois lançam erro (o perfil mostra a mensagem certa).
+  async getUser(id) {
+    const response = await api.get(`user/users/${id}`)
+    return response.data
+  }
+
+  async setBirthday(id, birthday) {
+    const response = await api.put(`user/users/${id}/birthday`, { birthday })
+    return response.data
+  }
+
   async deleteUsers(id) {
     try {
       const response = await api.delete(`user/users/${id}`)
