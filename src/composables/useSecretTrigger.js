@@ -1,9 +1,7 @@
 import { onMounted, onBeforeUnmount } from 'vue'
-import { toast } from 'vue3-toastify'
-import { useDoorStore } from '@/stores'
 
 // Easter egg: Konami code (↑↑↓↓←→←→BA) no teclado, ou 7 toques
-// rápidos no logo, faz o buzzer da porta tocar "Never Gonna Give You Up".
+// rápidos no logo (celular), chamam onTrigger.
 const KONAMI = [
   'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
   'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'
@@ -11,29 +9,12 @@ const KONAMI = [
 const TAPS_NEEDED = 7
 const TAP_WINDOW_MS = 2000
 
-export function useRickroll(isEnabled = () => true) {
-  const doorStore = useDoorStore()
+export function useSecretTrigger(onTrigger, isEnabled = () => true) {
   let konamiIdx = 0
   let taps = []
-  let busy = false
 
-  const trigger = async () => {
-    if (busy || !isEnabled()) return
-    busy = true
-    try {
-      await doorStore.rickroll()
-      toast('🎵 Never gonna give you up, never gonna let you down...', { autoClose: 8000 })
-    } catch (error) {
-      const status = error?.response?.status
-      if (status === 429) {
-        const s = error.response.data?.retryAfter
-        toast.info(`You know the rules... tente de novo em ${s ?? 60}s`)
-      } else {
-        toast.error('A porta não quis cantar agora')
-      }
-    } finally {
-      busy = false
-    }
+  const fire = () => {
+    if (isEnabled()) onTrigger()
   }
 
   const onKey = (e) => {
@@ -44,7 +25,7 @@ export function useRickroll(isEnabled = () => true) {
       konamiIdx += 1
       if (konamiIdx === KONAMI.length) {
         konamiIdx = 0
-        trigger()
+        fire()
       }
     } else {
       konamiIdx = key === KONAMI[0] ? 1 : 0
@@ -57,7 +38,7 @@ export function useRickroll(isEnabled = () => true) {
     taps.push(now)
     if (taps.length >= TAPS_NEEDED) {
       taps = []
-      trigger()
+      fire()
     }
   }
 

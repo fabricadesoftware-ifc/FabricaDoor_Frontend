@@ -6,7 +6,8 @@ import { useAuthStore, useDoorStore } from '@/stores'
 import { useTheme } from 'vuetify'
 import { toast } from 'vue3-toastify'
 import { useHaptic } from '@/composables/useHaptic'
-import { useRickroll } from '@/composables/useRickroll'
+import { useSecretTrigger } from '@/composables/useSecretTrigger'
+import JukeboxDialog from '@/components/global/Jukebox/JukeboxDialog.vue'
 
 const theme = useTheme()
 const authStore = useAuthStore()
@@ -17,7 +18,11 @@ const isHovered = ref(false)
 const drawer = ref(false)
 const isDoorOpening = ref(false)
 const doorCooldown = ref(false)
-const { onLogoTap } = useRickroll(() => authStore.authUser.isLogged)
+const jukeboxOpen = ref(false)
+const { onLogoTap } = useSecretTrigger(
+  () => (jukeboxOpen.value = true),
+  () => authStore.authUser.isLogged
+)
 
 const handleQuickOpenDoor = async () => {
   if (doorCooldown.value) return
@@ -63,6 +68,7 @@ onMounted(() => {
 
 <template>
   <div>
+    <JukeboxDialog v-model="jukeboxOpen" />
     <v-app-bar class="px-10 py-2" color="surface-dark">
       <v-app-bar-nav-icon v-if="isMobile" @click="drawer = !drawer"></v-app-bar-nav-icon>
 

@@ -6,8 +6,18 @@ class DoorService {
     return response.data
   }
 
-  async rickroll() {
-    const response = await api.post('door/rickroll')
+  async getSongs() {
+    const response = await api.get('door/songs')
+    return response.data
+  }
+
+  async playSong(id) {
+    const response = await api.post(`door/songs/${encodeURIComponent(id)}/play`)
+    return response.data
+  }
+
+  async stopSong() {
+    const response = await api.post('door/songs/stop')
     return response.data
   }
 

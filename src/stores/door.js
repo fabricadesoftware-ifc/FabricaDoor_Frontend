@@ -25,10 +25,9 @@ export const useDoorStore = defineStore('door', () => {
     }
   }
 
-  const rickroll = async () => {
-    const response = await DoorService.rickroll()
-    return response.data
-  }
+  const getSongs = async () => (await DoorService.getSongs()).data
+  const playSong = async (id) => (await DoorService.playSong(id)).data
+  const stopSong = async () => (await DoorService.stopSong()).data
 
   const getMode = async () => {
     state.loading = true
@@ -138,7 +137,9 @@ export const useDoorStore = defineStore('door', () => {
   return {
     state,
     openDoor,
-    rickroll,
+    getSongs,
+    playSong,
+    stopSong,
     getMode,
     setMode,
     getFingerprintStatus,
