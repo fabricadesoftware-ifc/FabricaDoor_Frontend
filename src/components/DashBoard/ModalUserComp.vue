@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useDoorStore, useUsersStore } from "@/stores";
+import { UsersService } from "@/services";
 import { toast } from "vue3-toastify";
 import { Account } from "../icons";
 
@@ -16,6 +17,12 @@ const emit = defineEmits(["update:isOpen"]);
 
 // Criar estado local para armazenar os dados do objeto selecionado
 const localObject = ref({ ...props.objectSelected });
+const saving = ref(false);
+const todayIso = new Date().toLocaleDateString("en-CA");
+
+// "AAAA-MM-DD" (a API devolve a data como ISO à meia-noite UTC)
+const toDateInput = (value) => (value ? String(value).slice(0, 10) : "");
+const birthday = ref(toDateInput(props.objectSelected?.birthday));
 const polling = ref(null);
 
 const fingerprintStatus = computed(() => doorStore.state.fingerprintStatus || {});
@@ -48,6 +55,7 @@ const fingerprintStatusText = computed(() => {
 // Atualizar estado local quando a prop mudar
 watch(() => props.objectSelected, (newObject) => {
     localObject.value = { ...newObject };
+    birthday.value = toDateInput(newObject?.birthday);
 });
 
 watch(() => props.isOpen, (isOpen) => {
@@ -76,8 +84,20 @@ const emailRules = [
 
 const handleSubmit = async () => {
     if (!valid.value) return;
-    await usersStore.updateUser(localObject.value);
-    closeModal();
+    saving.value = true;
+    try {
+        // Aniversário tem rota própria; vai antes para a lista voltar já atualizada.
+        if ((birthday.value || "") !== toDateInput(props.objectSelected?.birthday)) {
+            await UsersService.setBirthday(localObject.value.id, birthday.value || null);
+            localObject.value.birthday = birthday.value || null;
+        }
+        await usersStore.updateUser(localObject.value);
+        closeModal();
+    } catch (error) {
+        toast.error(error?.response?.data?.error || "Erro ao salvar o aniversário");
+    } finally {
+        saving.value = false;
+    }
 };
 
 const refreshFingerprints = async () => {
@@ -177,6 +197,10 @@ onBeforeUnmount(stopPolling);
                         <v-text-field v-model="localObject.email" :rules="emailRules" label="E-mail"
                             prepend-inner-icon="mdi-email" variant="outlined" required class="mb-3"></v-text-field>
 
+                        <v-text-field v-model="birthday" type="date" label="Aniversário"
+                            prepend-inner-icon="mdi-cake-variant" variant="outlined" :max="todayIso"
+                            min="1900-01-01" clearable class="mb-3" hint="Opcional" persistent-hint></v-text-field>
+
                         <v-switch v-model="localObject.isSuper" label="Super Usuário" color="primary" hide-details
                             class="mb-3"></v-switch>
 
@@ -244,7 +268,7 @@ onBeforeUnmount(stopPolling);
                     @click="usersStore.deleteUser(Number(localObject.id))" class="text-none mr-2">
                     Excluir
                 </v-btn>
-                <v-btn color="primary" :disabled="!valid" @click="handleSubmit" class="text-none"
+                <v-btn color="primary" :disabled="!valid" :loading="saving" @click="handleSubmit" class="text-none"
                     prepend-icon="mdi-content-save">
                     Salvar
                 </v-btn>

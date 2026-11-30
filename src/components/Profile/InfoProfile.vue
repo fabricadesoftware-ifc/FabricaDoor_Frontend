@@ -39,7 +39,7 @@ const usageLevel = computed(() => {
     return { text: 'Master', color: 'error' };
 });
 
-// ── Aniversário: no dia, a porta toca "Parabéns" a cada entrada ──
+// ── Aniversário ──
 const birthday = ref(null); // "AAAA-MM-DD"
 const birthdayDialog = ref(false);
 const birthdayInput = ref('');
@@ -134,7 +134,7 @@ onMounted(() => {
 
                 <div class="d-flex gap-2 justify-center justify-sm-start flex-wrap">
                     <v-chip v-if="isBirthdayToday" color="pink" size="small" label prepend-icon="mdi-party-popper">
-                        Feliz aniversário! A porta vai cantar pra você hoje
+                        Feliz aniversário! 🎉
                     </v-chip>
                     <v-chip size="small" variant="outlined" prepend-icon="mdi-cake-variant" @click="openBirthday">
                         {{ birthdayText ? `Aniversário: ${birthdayText}` : 'Adicionar aniversário' }}
@@ -154,9 +154,6 @@ onMounted(() => {
                     Seu aniversário
                 </v-card-title>
                 <v-card-text>
-                    <p class="text-body-2 text-medium-emphasis mb-4">
-                        No dia, a porta toca "Parabéns pra Você" toda vez que você entrar.
-                    </p>
                     <v-text-field v-model="birthdayInput" type="date" label="Data de nascimento" :max="todayIso"
                         min="1900-01-01" variant="outlined" density="comfortable" hide-details />
                 </v-card-text>
