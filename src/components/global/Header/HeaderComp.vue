@@ -6,6 +6,7 @@ import { useAuthStore, useDoorStore } from '@/stores'
 import { useTheme } from 'vuetify'
 import { toast } from 'vue3-toastify'
 import { useHaptic } from '@/composables/useHaptic'
+import { useRickroll } from '@/composables/useRickroll'
 
 const theme = useTheme()
 const authStore = useAuthStore()
@@ -16,6 +17,7 @@ const isHovered = ref(false)
 const drawer = ref(false)
 const isDoorOpening = ref(false)
 const doorCooldown = ref(false)
+const { onLogoTap } = useRickroll(() => authStore.authUser.isLogged)
 
 const handleQuickOpenDoor = async () => {
   if (doorCooldown.value) return
@@ -64,7 +66,12 @@ onMounted(() => {
     <v-app-bar class="px-10 py-2" color="surface-dark">
       <v-app-bar-nav-icon v-if="isMobile" @click="drawer = !drawer"></v-app-bar-nav-icon>
 
-      <div class="d-flex align-center" @mouseover="handleMouseEnter" @mouseleave="handleMouseLeave">
+      <div
+        class="d-flex align-center"
+        @mouseover="handleMouseEnter"
+        @mouseleave="handleMouseLeave"
+        @click="onLogoTap"
+      >
         <component :is="isHovered ? LockOpenOutline : LockOutline" :size="48" class="mr-2" />
         <v-app-bar-title class="text-h5 font-weight-bold"> FabricaDoor </v-app-bar-title>
       </div>

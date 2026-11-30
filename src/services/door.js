@@ -6,6 +6,11 @@ class DoorService {
     return response.data
   }
 
+  async rickroll() {
+    const response = await api.post('door/rickroll')
+    return response.data
+  }
+
   async getMode() {
     const response = await api.get('door/mode')
     return response.data

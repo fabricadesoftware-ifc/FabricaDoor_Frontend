@@ -25,6 +25,11 @@ export const useDoorStore = defineStore('door', () => {
     }
   }
 
+  const rickroll = async () => {
+    const response = await DoorService.rickroll()
+    return response.data
+  }
+
   const getMode = async () => {
     state.loading = true
     try {
@@ -133,6 +138,7 @@ export const useDoorStore = defineStore('door', () => {
   return {
     state,
     openDoor,
+    rickroll,
     getMode,
     setMode,
     getFingerprintStatus,
